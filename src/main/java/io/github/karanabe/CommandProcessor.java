@@ -34,6 +34,10 @@ public final class CommandProcessor {
     }
 
     public CommandResult process(String input) {
+        return CommandTraceContext.call(() -> processCommand(input));
+    }
+
+    private CommandResult processCommand(String input) {
         String[] tokens = tokenize(input);
         if (tokens.length == 0) {
             return error("command is required.");

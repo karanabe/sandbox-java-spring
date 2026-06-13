@@ -2,8 +2,10 @@ package io.github.karanabe;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
 
 class CommandProcessorTest {
 
@@ -14,6 +16,11 @@ class CommandProcessorTest {
         commandProcessor =
                 new CommandProcessor(
                         new GreetingService(), new CalculationService(), new HistoryService());
+    }
+
+    @AfterEach
+    void tearDown() {
+        MDC.clear();
     }
 
     @Test
@@ -63,5 +70,19 @@ class CommandProcessorTest {
     void returnsErrorForUnknownCommand() {
         assertThat(commandProcessor.process("unknown").output())
                 .isEqualTo("ERROR: unknown command: unknown");
+    }
+
+    @Test
+    void clearsTraceIdAfterSuccessfulCommand() {
+        commandProcessor.process("greet Taro");
+
+        assertThat(MDC.get(CommandTraceContext.TRACE_ID_KEY)).isNull();
+    }
+
+    @Test
+    void clearsTraceIdAfterInvalidCommand() {
+        commandProcessor.process("add one 2");
+
+        assertThat(MDC.get(CommandTraceContext.TRACE_ID_KEY)).isNull();
     }
 }
