@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: junit-confirm
+  main:
+    banner-mode: "off"
+    log-startup-info: false
+    web-application-type: none
+
+debug: false
+
+logging:
+  level:
+    root: info
